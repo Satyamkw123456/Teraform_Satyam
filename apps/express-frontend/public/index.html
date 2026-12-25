@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Connect — Flask & Express</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#f4f7ff;--o1:#c7d2fe;--o2:#fbcfe8;--o3:#bae6fd;--card:rgba(255,255,255,.74);--cb:rgba(255,255,255,.88);--sh:0 24px 60px -15px rgba(79,70,229,.16);--tx:#0f172a;--mu:#64748b;--in:rgba(255,255,255,.88);--ib:rgba(148,163,184,.36);--ac:#6366f1;--a2:#ec4899;--as:rgba(99,102,241,.13);--ok:#10b981;--er:#ef4444;--co:#0f172a}
+    [data-theme=dark]{--bg:#0b1120;--o1:#312e81;--o2:#701a75;--o3:#0c4a6e;--card:rgba(15,23,42,.76);--cb:rgba(148,163,184,.2);--sh:0 24px 60px -15px rgba(0,0,0,.6);--tx:#f8fafc;--mu:#94a3b8;--in:rgba(30,41,59,.8);--ib:rgba(148,163,184,.24);--ac:#818cf8;--a2:#f472b6;--as:rgba(129,140,248,.2);--co:#020617}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:grid;place-items:center;padding:24px 16px;overflow-x:hidden;transition:background .35s,color .35s}
+    .orbs{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+    .orb{position:absolute;border-radius:50%;filter:blur(75px);opacity:.78;animation:fl 15s ease-in-out infinite alternate}
+    .o1{width:400px;height:400px;background:var(--o1);top:-90px;left:-70px}
+    .o2{width:360px;height:360px;background:var(--o2);bottom:-90px;right:-60px;animation-delay:-5s}
+    .o3{width:280px;height:280px;background:var(--o3);top:45%;left:55%;animation-delay:-9s}
+    @keyframes fl{0%{transform:translate(0,0) scale(1)}50%{transform:translate(32px,-24px) scale(1.08)}100%{transform:translate(-24px,28px) scale(.95)}}
+    .wrap{position:relative;z-index:1;width:100%;max-width:490px;display:flex;flex-direction:column;gap:16px;animation:up .6s cubic-bezier(.16,1,.3,1)}
+    @keyframes up{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .card{background:var(--card);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--cb);border-radius:24px;padding:28px;box-shadow:var(--sh);transition:.3s}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;background:var(--in);border:1px solid var(--ib);color:var(--mu);cursor:pointer;transition:.2s}
+    .pill:hover{border-color:var(--ac);transform:translateY(-1px)}
+    .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;position:relative}
+    .dot.on{background:var(--ok)}
+    .dot.on:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ok);animation:pr 1.8s ease-out infinite}
+    .dot.off{background:var(--er)}
+    @keyframes pr{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+    .tbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--ib);background:var(--in);color:var(--tx);cursor:pointer;font-size:16px;transition:.25s}
+    .tbtn:hover{border-color:var(--ac);transform:rotate(14deg) scale(1.06)}
+    h1{font-size:26px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(135deg,var(--ac),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:5px}
+    .sub{font-size:14px;color:var(--mu);margin-bottom:22px}
+    .fld{margin-bottom:16px}
+    label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+    .cnt{font-size:11.5px;color:var(--mu);font-weight:500}
+    .iw{position:relative;display:flex;align-items:center}
+    .iw input,.iw textarea{width:100%;padding:12px 38px 12px 14px;border-radius:13px;border:1.5px solid var(--ib);background:var(--in);color:var(--tx);font:inherit;font-size:14.5px;outline:none;transition:.22s}
+    .iw textarea{padding:11px 14px;min-height:74px;resize:vertical}
+    .iw input:focus,.iw textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--as)}
+    .iw.ok input{border-color:var(--ok)}.iw.bad input{border-color:var(--er)}
+    .chk{position:absolute;right:12px;font-size:12px;font-weight:700;color:var(--ok);opacity:0;transform:scale(.5);transition:.22s}
+    .iw.ok .chk{opacity:1;transform:scale(1)}
+    .err{font-size:12px;color:var(--er);margin-top:4px;display:none}.err.s{display:block}
+    .shk{animation:shk .34s}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+    .chip{padding:7px 13px;border-radius:999px;border:1.5px solid var(--ib);background:var(--in);color:var(--mu);font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s;user-select:none}
+    .chip:hover{border-color:var(--ac);color:var(--tx);transform:translateY(-1px)}
+    .chip.a{background:linear-gradient(135deg,var(--ac),var(--a2));border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(99,102,241,.3)}
+    .btn{width:100%;padding:13px;margin-top:6px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--a2));color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 12px 26px -6px rgba(99,102,241,.45);transition:.2s}
+    .btn:before{content:'';position:absolute;top:0;left:-100%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);transition:left .6s}
+    .btn:hover:before{left:140%}.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+    .sp{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:none;animation:spin .7s linear infinite}
+    .btn.ld .sp{display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}
+    .res{display:none;margin-top:20px;padding:16px;border-radius:16px;background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.32);animation:up .35s ease}
+    .res.bad{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.32)}.res.s{display:block}
+    .rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px;font-size:13.5px;font-weight:700;color:var(--ok)}
+    .res.bad .rh{color:var(--er)}
+    .mb{padding:4px 10px;border-radius:8px;border:1px solid var(--ib);background:var(--in);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer}
+    .mb:hover{border-color:var(--ac);color:var(--ac)}
+    pre{background:var(--co);color:#e2e8f0;padding:12px 14px;border-radius:11px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;overflow-x:auto}
+    .hist{padding:18px 22px;display:none}.hist.s{display:block;animation:up .4s ease}
+    .hi{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;border-radius:13px;background:var(--in);border:1px solid var(--ib);margin-top:8px;font-size:13px}
+    .hi small{display:block;color:var(--mu);font-size:11.5px}
+    .tag{font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--as);color:var(--ac)}
+    .toast{position:fixed;bottom:22px;right:22px;z-index:50;padding:11px 16px;border-radius:12px;background:var(--co);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:.28s}
+    .toast.s{opacity:1;transform:translateY(0)}
+    .cf{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:60;animation:cf 1.1s cubic-bezier(.2,.8,.3,1) forwards}
+    @keyframes cf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4)}}
+  </style>
+</head>
+<body>
+  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+  <main class="wrap">
+    <section class="card">
+      <div class="top">
+        <button type="button" class="pill" id="sp"><span class="dot" id="sd"></span><span id="st">Checking Flask...</span></button>
+        <button type="button" class="tbtn" id="tb" title="Switch Theme">&#9790;</button>
+      </div>
+      <h1>Submit Your Details</h1>
+      <p class="sub">Express frontend connected live to your Python Flask API.</p>
+      <form id="f" action="/submit" method="POST" novalidate>
+        <div class="fld">
+          <label for="name">Full Name</label>
+          <div class="iw" id="nw"><input id="name" name="name" required placeholder="e.g. Satyam Wagaskar" autocomplete="name" /><span class="chk">&#10003;</span></div>
+          <div class="err" id="ne">Enter at least 2 characters.</div>
+        </div>
+        <div class="fld">
+          <label for="email">Email Address</label>
+          <div class="iw" id="ew"><input type="email" id="email" name="email" required placeholder="satyam@example.com" autocomplete="email" /><span class="chk">&#10003;</span></div>
+          <div class="err" id="ee">Enter a valid email address.</div>
+        </div>
+        <div class="fld">
+          <label>Track / Role</label>
+          <input type="hidden" id="role" name="role" value="DevOps / Cloud" />
+          <div class="chips" id="rc">
+            <span class="chip a" data-v="DevOps / Cloud">DevOps / Cloud</span>
+            <span class="chip" data-v="Full-Stack">Full-Stack</span>
+            <span class="chip" data-v="AI / Backend">AI / Backend</span>
+            <span class="chip" data-v="Terraform IaC">Terraform IaC</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label for="msg"><span>Note (Optional)</span><span class="cnt" id="cc">0 / 200</span></label>
+          <div class="iw"><textarea id="msg" name="message" maxlength="200" placeholder="Add a short message for Flask..."></textarea></div>
+        </div>
+        <button type="submit" class="btn" id="sb"><span class="sp"></span><span id="bl">Send to Flask Backend &#10148;</span></button>
+      </form>
+      <div class="res" id="rp">
+        <div class="rh"><span id="rt">&#10003; Flask Response</span><span style="display:flex;gap:6px"><button type="button" class="mb" id="cp">Copy JSON</button><button type="button" class="mb" id="rs">New</button></span></div>
+        <pre id="jo"></pre>
+      </div>
+    </section>
+    <section class="card hist" id="hc">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:14px">Recent Submissions <span id="sc" style="color:var(--ac)"></span></strong>
+        <button type="button" class="mb" id="rf">Refresh</button>
+      </div>
+      <div id="hl"></div>
+    </section>
+  </main>
+  <div class="toast" id="ts"></div>
+  <script>
+    const $=id=>document.getElementById(id),f=$('f'),nm=$('name'),em=$('email'),rl=$('role'),ms=$('msg'),sb=$('sb');
+    let last='';const ex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const tip=t=>{const e=$('ts');e.textContent=t;e.classList.add('s');clearTimeout(window._t);window._t=setTimeout(()=>e.classList.remove('s'),2400)};
+    const setT=t=>{document.documentElement.dataset.theme=t;localStorage.setItem('t',t);$('tb').innerHTML=t==='dark'?'&#9728;':'&#9790;'};
+    setT(localStorage.getItem('t')||'light');
+    $('tb').onclick=()=>setT(document.documentElement.dataset.theme==='dark'?'light':'dark');
+    async function chk(){
+      $('sd').className='dot';$('st').textContent='Checking Flask...';
+      try{const d=await(await fetch('/backend-status')).json();$('sd').classList.add(d.connected?'on':'off');$('st').textContent=d.connected?(d.host?`Flask Online · ${d.host}`:'Flask Online'):'Flask Offline'}
+      catch{$('sd').classList.add('off');$('st').textContent='Flask Unreachable'}
+    }
+    async function load(){
+      try{const d=await(await fetch('/submissions')).json(),a=d.submissions||[];
+        $('hc').classList.toggle('s',a.length>0);$('sc').textContent=`(${d.count})`;
+        $('hl').innerHTML=a.slice(0,5).map(i=>`<div class="hi"><div><strong>${esc(i.name)}</strong><small>${esc(i.email)}${i.timestamp?' · '+new Date(i.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}</small></div><span class="tag">${esc(i.role||'General')}</span></div>`).join('')
+      }catch{}
+    }
+    $('sp').onclick=()=>{chk();load()};$('rf').onclick=load;chk();load();
+    $('rc').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('a'));c.classList.add('a');rl.value=c.dataset.v};
+    const val=(inp,w,e,ok)=>{const v=inp.value.trim();$(w).classList.toggle('ok',!!v&&ok);$(w).classList.toggle('bad',!!v&&!ok);$(e).classList.toggle('s',!!v&&!ok);return!!v&&ok};
+    nm.oninput=()=>val(nm,'nw','ne',nm.value.trim().length>=2);
+    em.oninput=()=>val(em,'ew','ee',ex.test(em.value.trim()));
+    ms.oninput=()=>{$('cc').textContent=`${ms.value.length} / 200`};
+    function boom(){
+      const r=sb.getBoundingClientRect(),cs=['#6366f1','#ec4899','#10b981','#38bdf8','#f59e0b'];
+      for(let i=0;i<24;i++){const d=document.createElement('div');d.className='cf';d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';d.style.background=cs[i%5];
+        d.style.setProperty('--x',(Math.random()-.5)*240+'px');d.style.setProperty('--y',-50-Math.random()*150+'px');d.style.setProperty('--r',(Math.random()-.5)*520+'deg');
+        document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}
+    }
+    f.onsubmit=async e=>{
+      e.preventDefault();
+      const on=val(nm,'nw','ne',nm.value.trim().length>=2),oe=val(em,'ew','ee',ex.test(em.value.trim()));
+      if(!on||!oe){
+        if(!on){$('nw').classList.add('bad','shk');$('ne').classList.add('s');setTimeout(()=>$('nw').classList.remove('shk'),360)}
+        if(!oe){$('ew').classList.add('bad','shk');$('ee').classList.add('s');setTimeout(()=>$('ew').classList.remove('shk'),360)}
+        return;
+      }
+      sb.disabled=true;sb.classList.add('ld');$('bl').textContent='Sending...';
+      try{
+        const r=await fetch('/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:nm.value.trim(),email:em.value.trim(),role:rl.value,message:ms.value.trim()})});
+        const d=await r.json();last=JSON.stringify(d,null,2);
+        $('rp').className='res s'+(r.ok?'':' bad');$('rt').textContent=r.ok?'✓ Flask Response':'✕ Backend Error';$('jo').textContent=last;
+        if(r.ok){boom();tip('Submitted to Flask!');load();chk()}
+      }catch(err){last=JSON.stringify({error:err.message},null,2);$('rp').className='res s bad';$('rt').textContent='✕ Connection Failed';$('jo').textContent=last;tip('Backend unreachable')}
+      finally{sb.disabled=false;sb.classList.remove('ld');$('bl').textContent='Send to Flask Backend ➤'}
+    };
+    $('cp').onclick=()=>{if(last){navigator.clipboard.writeText(last);tip('JSON copied!')}};
+    $('rs').onclick=()=>{f.reset();$('cc').textContent='0 / 200';$('nw').classList.remove('ok','bad');$('ew').classList.remove('ok','bad');$('rp').classList.remove('s');nm.focus()};
+  </script>
+</body>
+</html>

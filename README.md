@@ -66,3 +66,6 @@ terraform apply -auto-approve
 ## Cleanup
 Run terraform destroy -auto-approve inside part3-ecs-ecr-alb, part2-separate-ec2, and part1-single-ec2 when testing is complete.
 "# Teraform_Satyam" 
+
+
+GitHub Repository: https://github.com/Satyamkw123456/Teraform_Satyam.git

@@ -1,0 +1,11 @@
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+node_modules/
+venv/
+.venv/
+__pycache__/
+.env
+.vscode/
